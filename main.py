@@ -1,15 +1,27 @@
-from numpy import * #Usado para trabalhar com matrizes
+from numpy import *#Usado para trabalhar com matrizes
 from math import inf
 from random import randint
 
 class Graph:
 
-    def __init__(self, directed=False):
+    def __init__(self, matrix, n, directed=False):
+
         self.directed = directed
         # 1. Representação por Lista de Adjacência (primária)
-        self.adj_list = dict()
-        
+        self.adj_list = {i: {} for i in range(1, n+1)}
+        for i in range(n):
+            for j in range(n):
+                peso = matrix[i][j]
+                if peso != inf:  # existe aresta
+                    self.adj_list[i+1][j+1] = peso
+
+        def parse_val(x):
+            return float(x) if x != "N" else inf
+
         # 2. Representação por Matriz de Peso (sincronizada)
+        self.weight_matrix = array([[parse_val(c) for c in row] for row in matrix], dtype=float)
+
+        
         self.weight_matrix = empty((0, 0))
         
         # Atributos auxiliares para a matriz
@@ -257,14 +269,47 @@ class Minotaur:
     def die(self):
         self.is_alive = False
 
-t = int(input())
-n = int(input())
-exit = int(input())
-enter = int(input())
-start = int(input())
-pg = int(input())
+matrix = []
+with open("graph_info.txt", "r") as f:
+    for line in f:
+        line = line.strip()
 
-maze = Graph()
+        if not line:
+            continue
+
+        if (line[0] == "n"):
+            n = line[3:] #vertices
+        elif (line[0] == "m"):
+            m = line[3:] #arestas
+        elif (line[0] == "e"):
+            enter = line[3:] #entrada prisioneiro
+        elif (line[0] == "s"):
+            exit = line[3:] #saida prisioneiro
+        elif (line[0] == "M"):
+            start = line[3:] #inicio minotauro
+        elif (line[0] == "p"):
+            pg = line[3:] #percepção minotauro
+        elif (line[0] == "a"):
+            t = line[3:] #tempo de comida
+        else:
+            row = line.split()
+            matrix.append(row)
+if (len(matrix) != n):
+    print("Matriz de pesos inválida.")
+    exit(1)
+elif(enter == exit):
+    print("Entrada igual à saída.")
+    exit(1)
+        
+
+# t = int(input())
+# n = int(input())
+# exit = int(input())
+# enter = int(input())
+# start = int(input())
+# pg = int(input())
+
+maze = Graph(matrix)
 prisioner_path = maze.dfs(enter)#O prisioneiro executa uma rota pré programada, faz sentido e mais fácil do que fazer em tempo real
 minotaur_path = maze.dfs(start)# O minotauro também, mas ele pode mudar de rota depois
 maze_distances = maze.distances()
