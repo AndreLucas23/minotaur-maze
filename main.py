@@ -278,19 +278,19 @@ with open("graph_info.txt", "r") as f:
             continue
 
         if (line[0] == "n"):
-            n = line[3:] #vertices
+            n = int(line[3:]) #vertices
         elif (line[0] == "m"):
-            m = line[3:] #arestas
+            m = int(line[3:]) #arestas
         elif (line[0] == "e"):
-            enter = line[3:] #entrada prisioneiro
+            enter = int(line[3:]) #entrada prisioneiro
         elif (line[0] == "s"):
-            exit = line[3:] #saida prisioneiro
+            exit = int(line[3:]) #saida prisioneiro
         elif (line[0] == "M"):
-            start = line[3:] #inicio minotauro
+            start = int(line[3:]) #inicio minotauro
         elif (line[0] == "p"):
-            pg = line[3:] #percepção minotauro
+            pg = int(line[3:]) #percepção minotauro
         elif (line[0] == "a"):
-            t = line[3:] #tempo de comida
+            t = int(line[3:]) #tempo de comida
         else:
             row = line.split()
             matrix.append(row)
@@ -309,7 +309,7 @@ elif(enter == exit):
 # start = int(input())
 # pg = int(input())
 
-maze = Graph(matrix)
+maze = Graph(matrix, n)
 prisioner_path = maze.dfs(enter)#O prisioneiro executa uma rota pré programada, faz sentido e mais fácil do que fazer em tempo real
 minotaur_path = maze.dfs(start)# O minotauro também, mas ele pode mudar de rota depois
 maze_distances = maze.distances()
