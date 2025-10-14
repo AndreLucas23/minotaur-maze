@@ -9,6 +9,8 @@ class Minotaur:
         return self.position
     
     def andar(self, new_position):
+        if not self.is_alive:
+            return
         self.position = new_position
         self.path.append(new_position)
 

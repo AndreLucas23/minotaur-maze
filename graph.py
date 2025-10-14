@@ -192,6 +192,53 @@ class Graph:
                         stack.append(neighbor)
         return order
 
+    def dfs_novelo_de_la(self, start):
+        """
+        Método público para iniciar a busca em profundidade no estilo "novelo de lã".
+        """
+        if start not in self.adj_list:
+            return [] # Retorna vazio se o nó de início não existe no grafo
+
+        visited = set()
+        order = []
+        self._dfs_recursive_helper(start, visited, order)
+        return order
+
+    def _dfs_recursive_helper(self, node, visited, order):
+        """
+        Método auxiliar recursivo que executa a busca.
+        Agora é um método da classe e utiliza self.adj_list.
+        """
+        visited.add(node)
+        order.append(node)
+
+        # Acessa os vizinhos do nó usando a lista de adjacência da classe
+        # Usamos .get() para evitar erros se um nó não tiver arestas de saída
+        neighbors = self.adj_list.get(node, {}).keys()
+
+        for neighbor in neighbors:
+            if neighbor not in visited:
+                self._dfs_recursive_helper(neighbor, visited, order)
+                # Ao retornar da recursão, adicionamos o nó pai (backtracking)
+                order.append(node)
+
+    def get_weight(self, from_node, to_node):
+        """
+        Retorna o peso da aresta entre from_node e to_node.
+        
+        Se a aresta existir, retorna seu peso (um número inteiro).
+        Se a aresta não existir, retorna inf (infinito).
+        """
+        try:
+            # Acessa o dicionário de vizinhos de from_node e, em seguida,
+            # o peso da aresta para to_node.
+            return self.adj_list[from_node][to_node]
+        except KeyError:
+            # Ocorre um KeyError se from_node não estiver no grafo
+            # ou se to_node não for um vizinho de from_node.
+            # Em ambos os casos, a aresta não existe.
+            return inf
+
     def distances(self):
         # Executa Floyd Wharshall
         # Esse método deve ser chamado apenas uma vez assim que todo o labirinto for preenchido

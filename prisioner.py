@@ -5,8 +5,10 @@ class Prisioner:
         self.path = [initial_position]
         self.is_alive = True
     
-    def andar(self, new_position):
-        self.comida -= 1
+    def andar(self, new_position, weight):
+        if not self.is_alive:
+            return
+        self.comida -= weight
         self.position = new_position
         self.path.append(new_position)
 

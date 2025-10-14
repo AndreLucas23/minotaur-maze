@@ -3,12 +3,20 @@ from random import randint
 from graph import Graph
 from prisioner import Prisioner
 from minotaur import Minotaur
-
+def combate(prisioner, minotaur):
+    if prisioner.get_position() == minotaur.get_position() and minotaur.is_alive:
+            odds = randint(1, 100)
+            if odds > 1: 
+                prisioner.die()
+                print("O prisioneiro morreu")   
+            else:
+                minotaur.die()
+                print("O minotauro morreu")
 if __name__ == '__main__':
     matrix = []
 
     # Abertura e leitura do arquivo de amostra
-    with open("graph_info.txt", "r") as f:
+    with open("labirinto_conexo.txt", "r") as f:
         for line in f:
             line = line.strip()
 
@@ -51,6 +59,9 @@ if __name__ == '__main__':
     prisioner = Prisioner(t, enter)
     minotaur = Minotaur(start, pg)
 
+    prisioner_path = maze.dfs_novelo_de_la(enter)
+    minotaur_path = maze.dfs_novelo_de_la(start)
+
     i = 1
     j = 1
 
@@ -61,7 +72,6 @@ if __name__ == '__main__':
         pos_minotaur = minotaur.get_position()
 
         distance = maze_distances[pos_prisioner, pos_minotaur]
-
         # Verificação de detecção
         if minotaur.detect(distance):
             is_pursuing = True
@@ -81,7 +91,12 @@ if __name__ == '__main__':
             break
         if j >= len(minotaur_path):
             print("Minotauro terminou sua patrulha.")
-            step2 = minotaur.get_position()
+            minotaur_path = maze.dfs_novelo_de_la(minotaur.get_position)
+            j = 1
+            if j < len(minotaur_path):
+                step2 = minotaur_path[j]
+            else:
+                step2 = minotaur.get_position() 
         else:
             # Definição do próximo passo do minotauro
             step2 = minotaur_path[j]
@@ -97,30 +112,27 @@ if __name__ == '__main__':
         step1 = prisioner_path[i]
         i += 1
 
-        # Execução de movimenti
-        prisioner.andar(step1)
+        # Execução de movimento
+        loss = maze.get_weight(pos_prisioner, step1)
+        prisioner.andar(step1, loss)
         minotaur.andar(step2)
 
         # Verificação de escape do prisioneiro
         if prisioner.get_position() == escape:
             continue
         
-        # Verificação de combate
-        if prisioner.get_position() == minotaur.get_position():
-            odds = randint(1, 10)
-            if odds <= 5: # 50%
-                prisioner.die()
-                print("O prisioneiro morreu")   
-            else:
-                minotaur.die()
-                print("O minotauro morreu")
+        combate(prisioner, minotaur)
 
-            break
+        if is_pursuing and j < len(minotaur_path):
+            step2 =minotaur_path[j]
+            minotaur.andar(step2)
+            j+=1
+            combate(prisioner, minotaur)
                 
     # Relatório de status do prisioneiro após fim da simulação
     if prisioner.get_position() == escape and prisioner.is_alive:
         print("O prisioneiro escapou!")
-    elif not prisioner.is_alive():
+    elif not prisioner.is_alive:
         print("O prisioneiro morreu")
     else:
         print("O prisioneiro se perdeu no labirinto...")
